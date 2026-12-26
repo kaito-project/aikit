@@ -198,6 +198,41 @@ git push origin feature/your-feature-name
 
 Then create a pull request through the GitHub interface.
 
+## Adding a pre-made model
+
+Each preset has a model ID that connects its build file to its entry in
+[`models/catalog.json`](models/catalog.json). For example, the ID
+`llama-3.2-1b-instruct` selects
+[`models/llama-3.2-1b-instruct.yaml`](models/llama-3.2-1b-instruct.yaml).
+Its catalog entry sets `image` to `llama3.2` and `tag` to `1b`, producing
+`ghcr.io/kaito-project/aikit/llama3.2:1b`.
+
+1. Choose a unique ID and copy a preset that uses the same runtime and backend
+   to `models/<id>.yaml`. Update the model name, source and checksum. For a
+   GGUF model, check that `parameters.model` in the embedded configuration
+   matches the downloaded filename.
+2. Add the ID as a key in `models/catalog.json` with its image name and tag.
+   Check the runtime matrix in [update-models](.github/workflows/update-models.yaml)
+   for any platform restrictions that apply to the preset.
+3. Check the catalog lookup from the repository root. Replace the example ID
+   with yours. The first command should print the image metadata, and the
+   second should return a JSON array containing your ID.
+
+   ```bash
+   id=llama-3.2-1b-instruct
+   bash scripts/parse-models.sh "$id"
+   bash scripts/parse-models.sh --models "[\"$id\"]"
+   ```
+
+4. Build the preset locally on a supported platform. For example, for Linux
+   on amd64 run `make build-test-model TEST_FILE="models/$id.yaml" PLATFORMS=linux/amd64`.
+   Follow the [platform-specific testing instructions](#platform-specific-testing)
+   to run it and verify that a request using the configured model name works.
+5. Update the relevant model listings in the [README](README.md) and
+   [pre-made models guide](website/docs/premade-models.md) with the image
+   reference, model name and license. Include your test platform and results
+   in the pull request.
+
 ## Testing Different Model Configurations
 
 AIKit supports various model configurations. Test files are located in the `test/` directory:
