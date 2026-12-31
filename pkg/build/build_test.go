@@ -1672,6 +1672,49 @@ func validDPOFineTuneConfig() *config.FineTuneConfig {
 	return c
 }
 
+func Test_parseBuildArgsHuggingFaceModel(t *testing.T) {
+	tests := []struct {
+		name       string
+		model      string
+		wantName   string
+		wantSource string
+	}{
+		{
+			name:       "file on default branch",
+			model:      "huggingface://org/repo/root.gguf",
+			wantName:   "root.gguf",
+			wantSource: "https://huggingface.co/org/repo/resolve/main/root.gguf",
+		},
+		{
+			name:       "file on explicit branch",
+			model:      "huggingface://org/repo/v1.0/tagged.gguf",
+			wantName:   "tagged.gguf",
+			wantSource: "https://huggingface.co/org/repo/resolve/v1.0/tagged.gguf",
+		},
+		{
+			name:       "nested file on explicit branch",
+			model:      "huggingface://org/repo/main/weights/nested.gguf",
+			wantName:   "nested.gguf",
+			wantSource: "https://huggingface.co/org/repo/resolve/main/weights/nested.gguf",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg := &config.InferenceConfig{}
+			if err := parseBuildArgs(map[string]string{"build-arg:model": tt.model}, cfg); err != nil {
+				t.Fatalf("parseBuildArgs() error = %v", err)
+			}
+			if want := []config.Model{{Name: tt.wantName, Source: tt.wantSource}}; !reflect.DeepEqual(cfg.Models, want) {
+				t.Errorf("models = %#v, want %#v", cfg.Models, want)
+			}
+			if want := generateInferenceConfig(tt.wantName); cfg.Config != want {
+				t.Errorf("config = %q, want %q", cfg.Config, want)
+			}
+		})
+	}
+}
+
 func Test_parseFineTuneBuildOptions(t *testing.T) {
 	tests := []struct {
 		name        string
