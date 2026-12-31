@@ -152,10 +152,10 @@ func ParseHuggingFaceURL(source string) (string, string, error) {
 	model := parts[1]
 	var branch, modelFile string
 
-	if len(parts) == 4 {
-		// URL includes branch: "huggingface://{namespace}/{model}/{branch}/{file}"
+	if len(parts) >= 4 {
+		// URL includes branch, which is required for nested files: "huggingface://{namespace}/{model}/{branch}/{path/to/file}"
 		branch = parts[2]
-		modelFile = parts[3]
+		modelFile = strings.Join(parts[3:], "/")
 	} else {
 		// URL does not include branch, default to main: "huggingface://{namespace}/{model}/{file}"
 		branch = "main"
@@ -164,7 +164,7 @@ func ParseHuggingFaceURL(source string) (string, string, error) {
 
 	// Construct the full URL
 	fullURL := fmt.Sprintf("%s%s/%s/resolve/%s/%s", baseURL, namespace, model, branch, modelFile)
-	return fullURL, modelFile, nil
+	return fullURL, parts[len(parts)-1], nil
 }
 
 // handleHuggingFace handles Hugging Face model downloads with branch support.
