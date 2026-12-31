@@ -33,7 +33,7 @@ Resulting model name will be the file name. In this case, `llama-2-7b-chat.Q4_K_
 :::tip
 Syntax for Hugging Face source is `huggingface://{organization}/{repository}/{branch}/{file}`.
 
-If the branch is `main`, it can be omitted (`huggingface://{organization}/{repository}/{file}`).
+If the branch is `main`, it can be omitted (`huggingface://{organization}/{repository}/{file}`). For files in subdirectories, always include the branch (`huggingface://{organization}/{repository}/main/onnx/model.onnx`).
 :::
 
 ### HTTP(S)
